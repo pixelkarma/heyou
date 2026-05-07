@@ -167,7 +167,6 @@ func (r *Runner) Run(ctx context.Context, prompt string, mode Mode) (string, err
 		r.showPlan(planned)
 
 		if mode == ModePrint {
-			r.emit("status", fmt.Sprintf("print mode: rerun with `heyou mode auto %q` or `heyou mode full %q` to execute", prompt, prompt))
 			return lastMessage, nil
 		}
 
@@ -304,11 +303,15 @@ func (r *Runner) planBatch(actions []Action, mode Mode) []PlannedAction {
 }
 
 func (r *Runner) showPlan(actions []PlannedAction) {
-	r.emit("status", fmt.Sprintf("proposed %d action(s)", len(actions)))
+	showRationale := len(actions) > 1
 	for _, item := range actions {
+		text := ""
+		if showRationale {
+			text = item.Action.Rationale
+		}
 		r.Observer.Event(Event{
 			Kind:    "plan",
-			Text:    fmt.Sprintf("[%d] %s", item.Index+1, item.Action.Rationale),
+			Text:    text,
 			Command: item.Action.Command,
 			Workdir: item.Action.Workdir,
 			Risk:    item.Risk,

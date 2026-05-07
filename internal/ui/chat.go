@@ -57,7 +57,7 @@ func RunChat(state *session.State, submit func(string) ([]string, error)) error 
 		input:    ta,
 		viewport: vp,
 		lines: []string{
-			titleStyle.Render(fmt.Sprintf("Agent %q in %s", fallback(state.CurrentAgent, "none"), fallback(state.LastMode, "print"))),
+			titleStyle.Render(fmt.Sprintf("Agent %q in %s mode", fallback(state.CurrentAgent, "none"), fallback(state.LastMode, "print"))),
 		},
 	}
 
@@ -85,6 +85,9 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		switch msg.Type {
 		case tea.KeyCtrlC:
 			return m, tea.Quit
+		case tea.KeyEsc:
+			m.input.Reset()
+			return m, nil
 		case tea.KeyCtrlD:
 			if m.running || strings.TrimSpace(m.input.Value()) == "" {
 				return m, nil
@@ -154,12 +157,24 @@ func (m model) View() string {
 }
 
 func (m *model) syncViewport() {
-	content := strings.Join(m.lines, "\n\n")
+	content := strings.Join(m.wrapLines(), "\n\n")
 	if content == "" {
 		content = " "
 	}
 	m.viewport.SetContent(content)
 	m.viewport.GotoBottom()
+}
+
+func (m *model) wrapLines() []string {
+	if m.viewport.Width <= 0 {
+		return m.lines
+	}
+	wrapped := make([]string, 0, len(m.lines))
+	style := lipgloss.NewStyle().Width(m.viewport.Width)
+	for _, line := range m.lines {
+		wrapped = append(wrapped, style.Render(line))
+	}
+	return wrapped
 }
 
 func max(a int, b int) int {

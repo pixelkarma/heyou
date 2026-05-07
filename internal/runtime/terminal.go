@@ -16,18 +16,16 @@ func (o TerminalObserver) Event(event Event) {
 	switch event.Kind {
 	case "assistant":
 		fmt.Fprintf(o.Writer, "%s\n\n", event.Text)
-	case "status":
-		fmt.Fprintf(o.Writer, "%s %s\n", colorize("status", "220"), event.Text)
 	case "warning":
 		fmt.Fprintf(o.Writer, "%s %s\n", colorize("warning", "203"), event.Text)
 	case "plan":
-		fmt.Fprintf(o.Writer, "%s %s\n", colorize("plan", "111"), event.Text)
-		fmt.Fprintf(o.Writer, "  %s %s\n", colorize("workdir", "69"), event.Workdir)
-		fmt.Fprintf(o.Writer, "  %s %s\n", colorize("risk", "214"), event.Risk.String())
-		fmt.Fprintf(o.Writer, "  %s %s\n", colorize("$", "45"), event.Command)
+		if strings.TrimSpace(event.Text) != "" {
+			fmt.Fprintf(o.Writer, "%s\n", event.Text)
+		}
+		fmt.Fprintf(o.Writer, "%s %s\n", colorize("$", "45"), event.Command)
+		fmt.Fprintf(o.Writer, "%s %s\n\n", colorize("risk", "214"), event.Risk.String())
 	case "command":
 		fmt.Fprintf(o.Writer, "%s %s\n", colorize("exec", "45"), event.Command)
-		fmt.Fprintf(o.Writer, "%s %s\n", colorize("dir", "69"), event.Workdir)
 	case "stdout":
 		fmt.Fprintf(o.Writer, "%s %s\n", colorize("out", "250"), event.Text)
 	case "stderr":
@@ -79,12 +77,23 @@ func (o *BufferObserver) Event(event Event) {
 	switch event.Kind {
 	case "assistant":
 		o.Lines = append(o.Lines, event.Text)
-	case "status", "warning", "stdout", "stderr":
-		o.Lines = append(o.Lines, fmt.Sprintf("%s: %s", event.Kind, event.Text))
+	case "warning", "stdout", "stderr":
+		switch event.Kind {
+		case "warning":
+			o.Lines = append(o.Lines, fmt.Sprintf("%s %s", colorize("warning", "203"), event.Text))
+		case "stdout":
+			o.Lines = append(o.Lines, fmt.Sprintf("%s %s", colorize("out", "250"), event.Text))
+		case "stderr":
+			o.Lines = append(o.Lines, fmt.Sprintf("%s %s", colorize("err", "196"), event.Text))
+		}
 	case "plan":
-		o.Lines = append(o.Lines, fmt.Sprintf("plan: %s | %s | %s", event.Text, event.Risk.String(), event.Command))
+		if strings.TrimSpace(event.Text) != "" {
+			o.Lines = append(o.Lines, event.Text)
+		}
+		o.Lines = append(o.Lines, fmt.Sprintf("%s %s", colorize("$", "45"), event.Command))
+		o.Lines = append(o.Lines, fmt.Sprintf("%s %s", colorize("risk", "214"), event.Risk.String()))
 	case "command":
-		o.Lines = append(o.Lines, fmt.Sprintf("exec: %s", event.Command))
+		o.Lines = append(o.Lines, fmt.Sprintf("%s %s", colorize("exec", "45"), event.Command))
 	}
 }
 

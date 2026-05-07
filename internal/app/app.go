@@ -30,6 +30,9 @@ func Run(args []string) error {
 	}
 
 	if len(args) == 0 {
+		if len(cfg.Agents) == 0 {
+			return errors.New(`no agents configured; run: heyou agent new`)
+		}
 		state, err := session.LoadOrCreate(cfg.DefaultAgent)
 		if err != nil {
 			return err
@@ -47,6 +50,9 @@ func Run(args []string) error {
 	}
 	remaining := modeFS.Args()
 	if len(remaining) == 0 {
+		if len(cfg.Agents) == 0 {
+			return errors.New(`no agents configured; run: heyou agent new`)
+		}
 		state, err := session.LoadOrCreate(cfg.DefaultAgent)
 		if err != nil {
 			return err
@@ -75,10 +81,16 @@ func Run(args []string) error {
 	case "agent":
 		return runAgent(os.Stdout, cfg, remaining[1:])
 	case "mode":
+		if len(cfg.Agents) == 0 {
+			return errors.New(`no agents configured; run: heyou agent new`)
+		}
 		return runMode(os.Stdout, cfg, remaining[1:])
 	default:
 		if strings.HasPrefix(remaining[0], "-") {
 			return fmt.Errorf("unknown command %q", remaining[0])
+		}
+		if len(cfg.Agents) == 0 {
+			return errors.New(`no agents configured; run: heyou agent new`)
 		}
 		return runPrompt(os.Stdout, cfg, strings.Join(remaining, " "), *modeFlag)
 	}
