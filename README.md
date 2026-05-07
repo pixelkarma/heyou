@@ -158,11 +158,3 @@ Temporary terminal-session state is stored under the system temp directory in a
 - `heyou agent use <name>` changes only the current terminal session.
 - If no agents exist, agent-run commands exit early and tell you to run
   `heyou agent new`.
-
-## Development
-
-Run tests:
-
-```sh
-go test ./...
-```
