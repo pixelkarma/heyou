@@ -61,7 +61,7 @@ func RunChat(state *session.State, submit func(string) ([]string, error)) error 
 		},
 	}
 
-	p := tea.NewProgram(m, tea.WithAltScreen(), tea.WithMouseCellMotion())
+	p := tea.NewProgram(m, tea.WithAltScreen())
 	_, err := p.Run()
 	return err
 }
@@ -106,15 +106,6 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			return m, nil
 		case tea.KeyPgDown:
 			m.viewport.HalfPageDown()
-			return m, nil
-		}
-	case tea.MouseMsg:
-		switch msg.Button {
-		case tea.MouseButtonWheelUp:
-			m.viewport.LineUp(3)
-			return m, nil
-		case tea.MouseButtonWheelDown:
-			m.viewport.LineDown(3)
 			return m, nil
 		}
 	case chatSubmitted:
